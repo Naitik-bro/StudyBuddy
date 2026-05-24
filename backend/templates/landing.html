@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StudyBuddy — Your AI Study Partner</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body class="theme-body">
+  <div class="theme-wrap">
+    <nav class="theme-nav">
+      <a href="{{ url_for('home') }}" class="brand-link">Study<span>Buddy</span></a>
+      <div class="nav-links">
+        <a href="{{ url_for('login') }}" class="nav-link">Login</a>
+        <a href="{{ url_for('signup') }}" class="nav-link nav-link--outline">Sign Up</a>
+      </div>
+    </nav>
+
+    <section class="landing-hero">
+      <h1 class="hero-title">
+        Your AI <br><span class="accent">Study Partner.</span>
+      </h1>
+      <p class="hero-sub">
+        Notes. Doubts. AI Chat. Roadmaps. Everything in one futuristic workspace.
+      </p>
+      <div class="landing-actions">
+        <a href="{{ url_for('signup') }}" class="btn-hero">Get Started</a>
+        <a href="{{ url_for('login') }}" class="btn-secondary">Login</a>
+      </div>
+    </section>
+  </div>
+</body>
+</html>

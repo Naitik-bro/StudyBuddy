@@ -1,0 +1,45 @@
+# Secrets — never commit
+.env
+backend/.env
+*.pem
+*.key
+
+# Virtual environments
+venv/
+backend/venv/
+.venv/
+env/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+*.egg-info/
+dist/
+build/
+
+# Database (user accounts & chat history)
+*.db
+*.sqlite
+*.sqlite3
+backend/instance/
+
+# User uploads
+backend/uploads/
+
+# Logs & local temp
+*.log
+.cache/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE (optional)
+.vscode/
+.idea/
+*.swp
+*.swo

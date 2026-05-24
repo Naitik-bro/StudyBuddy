@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Chat — StudyBuddy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/chatbot.css') }}">
+</head>
+<body class="theme-body chat-layout">
+    <nav class="theme-nav">
+        <a href="{{ url_for('chatbot') }}" class="brand-link">Study<span>Buddy</span> AI</a>
+        <div class="nav-links">
+            <a href="{{ url_for('dashboard') }}" class="nav-link">Dashboard</a>
+            <a href="{{ url_for('logout') }}" class="nav-link nav-link--outline">Logout</a>
+        </div>
+    </nav>
+
+    <div class="chat-page">
+        <aside class="history-sidebar">
+            <div class="history-sidebar-head">
+                <h3>Chat History</h3>
+                <button type="button" class="new-chat-btn" id="new-chat-btn" title="New chat">+</button>
+            </div>
+            <ul class="history-list" id="history-list">
+                <li class="history-empty">Loading...</li>
+            </ul>
+        </aside>
+
+        <main class="chat-shell">
+            <header class="chat-header">
+                <div class="ai-avatar" aria-hidden="true">SB</div>
+                <div class="chat-header-text">
+                    <h2 id="chat-title">StudyBuddy AI</h2>
+                    <p><span class="live">● Online</span> — <span id="chat-subtitle">Ask doubts, notes, quizzes</span></p>
+                </div>
+            </header>
+
+            <div class="chat-messages" id="chat-container"></div>
+
+            <div class="quick-prompts" id="quick-prompts">
+                <button type="button" class="prompt-chip" data-prompt="Explain photosynthesis in simple words">📚 Explain a topic</button>
+                <button type="button" class="prompt-chip" data-prompt="Give me 5 quiz questions on Python basics">🧠 Quiz me</button>
+                <button type="button" class="prompt-chip" data-prompt="Summarize Newton's laws in bullet points">📝 Quick notes</button>
+                <button type="button" class="prompt-chip" data-prompt="I'm stuck on calculus limits — help step by step">🔥 Solve doubt</button>
+            </div>
+
+            <div class="chat-dock">
+                <div class="chat-input-bar">
+                    <label for="pdf-upload" class="icon-btn" title="Upload PDF">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                            <polyline points="14 2 14 8 20 8"/>
+                        </svg>
+                    </label>
+                    <input type="file" id="pdf-upload" accept=".pdf" hidden>
+                    <input type="text" id="user-input" placeholder="Type your question..." autocomplete="off">
+                    <button type="button" class="send-btn" id="send-btn" title="Send">
+                        <svg viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+                        </svg>
+                    </button>
+                </div>
+                <p class="dock-hint">Enter to send · PDF questions use uploaded file context</p>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+    <script>
+        const chat = document.getElementById("chat-container");
+        const input = document.getElementById("user-input");
+        const quickPrompts = document.getElementById("quick-prompts");
+        const historyList = document.getElementById("history-list");
+        const pdfInput = document.getElementById("pdf-upload");
+        const chatTitle = document.getElementById("chat-title");
+        const chatSubtitle = document.getElementById("chat-subtitle");
+
+        let currentSessionId = null;
+
+        function nowLabel(iso) {
+            if (iso) {
+                const d = new Date(iso);
+                return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            }
+            return new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+        }
+
+        function showToast(message, type = "success") {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            toast.className = "toast toast--" + type;
+            toast.innerHTML =
+                '<span class="toast-icon">' + (type === "success" ? "✓" : "!") + '</span>' +
+                '<span class="toast-text">' + message + '</span>';
+            container.appendChild(toast);
+            requestAnimationFrame(() => toast.classList.add("toast--show"));
+            setTimeout(() => {
+                toast.classList.remove("toast--show");
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        }
+
+        function showWelcome() {
+            chat.innerHTML = `
+                <div class="msg-row bot-row">
+                    <div class="msg-avatar">SB</div>
+                    <div>
+                        <div class="msg-bubble">
+                            Hey! 👋 Main tumhara AI study partner hoon.<br><br>
+                            Kuch bhi pucho — ya left side se purani chats kholo. PDF upload karke us par questions puch sakte ho.
+                        </div>
+                        <div class="msg-meta">Just now</div>
+                    </div>
+                </div>`;
+            if (quickPrompts) quickPrompts.style.display = "flex";
+        }
+
+        function appendMessage(text, role, timeIso) {
+            const row = document.createElement("div");
+            row.className = "msg-row " + (role === "user" ? "user-row" : "bot-row");
+
+            const avatar = document.createElement("div");
+            avatar.className = "msg-avatar";
+            avatar.textContent = role === "user" ? "You" : "SB";
+
+            const wrap = document.createElement("div");
+            const bubble = document.createElement("div");
+            bubble.className = "msg-bubble";
+            bubble.textContent = text;
+
+            const meta = document.createElement("div");
+            meta.className = "msg-meta";
+            meta.textContent = nowLabel(timeIso);
+
+            wrap.appendChild(bubble);
+            wrap.appendChild(meta);
+            row.appendChild(avatar);
+            row.appendChild(wrap);
+            chat.appendChild(row);
+            chat.scrollTop = chat.scrollHeight;
+        }
+
+        function showTyping() {
+            const row = document.createElement("div");
+            row.className = "msg-row bot-row";
+            row.id = "typing-row";
+            row.innerHTML = `
+                <div class="msg-avatar">SB</div>
+                <div>
+                    <div class="msg-bubble">
+                        <div class="typing-dots"><span></span><span></span><span></span></div>
+                    </div>
+                </div>`;
+            chat.appendChild(row);
+            chat.scrollTop = chat.scrollHeight;
+            return row;
+        }
+
+        function hideQuickPrompts() {
+            if (quickPrompts) quickPrompts.style.display = "none";
+        }
+
+        function formatHistoryDate(iso) {
+            if (!iso) return "";
+            const d = new Date(iso);
+            const today = new Date();
+            if (d.toDateString() === today.toDateString()) {
+                return d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+            }
+            return d.toLocaleDateString([], { month: "short", day: "numeric" });
+        }
+
+        async function loadHistoryList() {
+            try {
+                const res = await fetch("/api/chat/sessions");
+                const data = await res.json();
+                historyList.innerHTML = "";
+
+                if (!data.sessions || data.sessions.length === 0) {
+                    historyList.innerHTML = '<li class="history-empty">No chats yet</li>';
+                    return;
+                }
+
+                data.sessions.forEach((s) => {
+                    const li = document.createElement("li");
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "history-item" + (s.id === currentSessionId ? " active" : "");
+                    btn.dataset.id = s.id;
+                    btn.innerHTML =
+                        '<span class="history-item-title">' + escapeHtml(s.title) + '</span>' +
+                        '<span class="history-item-meta">' +
+                        (s.has_pdf ? "📄 " : "") +
+                        formatHistoryDate(s.updated_at) +
+                        "</span>";
+                    btn.addEventListener("click", () => loadSession(s.id));
+                    li.appendChild(btn);
+                    historyList.appendChild(li);
+                });
+            } catch (e) {
+                historyList.innerHTML = '<li class="history-empty">Could not load history</li>';
+            }
+        }
+
+        function escapeHtml(str) {
+            const div = document.createElement("div");
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        async function loadSession(sessionId) {
+            try {
+                const res = await fetch("/api/chat/sessions/" + sessionId);
+                if (!res.ok) return;
+                const data = await res.json();
+
+                currentSessionId = data.id;
+                chat.innerHTML = "";
+                hideQuickPrompts();
+
+                chatTitle.textContent = data.title || "StudyBuddy AI";
+                chatSubtitle.textContent = data.pdf_filename
+                    ? "PDF: " + data.pdf_filename
+                    : "Ask doubts, notes, quizzes";
+
+                if (!data.messages || data.messages.length === 0) {
+                    showWelcome();
+                } else {
+                    data.messages.forEach((m) => {
+                        appendMessage(m.content, m.role === "assistant" ? "bot" : "user", m.created_at);
+                    });
+                }
+
+                document.querySelectorAll(".history-item").forEach((el) => {
+                    el.classList.toggle("active", Number(el.dataset.id) === currentSessionId);
+                });
+            } catch (e) {
+                showToast("Failed to load chat", "error");
+            }
+        }
+
+        async function startNewChat() {
+            try {
+                const res = await fetch("/api/chat/sessions", { method: "POST" });
+                const data = await res.json();
+                currentSessionId = data.id;
+                chat.innerHTML = "";
+                showWelcome();
+                chatTitle.textContent = "StudyBuddy AI";
+                chatSubtitle.textContent = "New conversation";
+                await loadHistoryList();
+            } catch (e) {
+                showToast("Could not start new chat", "error");
+            }
+        }
+
+        async function ensureSession() {
+            if (currentSessionId) return currentSessionId;
+            const res = await fetch("/api/chat/sessions", { method: "POST" });
+            const data = await res.json();
+            currentSessionId = data.id;
+            return currentSessionId;
+        }
+
+        async function sendMessage(optionalText) {
+            const text = (optionalText || input.value).trim();
+            if (!text) return;
+
+            hideQuickPrompts();
+            appendMessage(text, "user");
+            input.value = "";
+
+            const typingRow = showTyping();
+
+            try {
+                await ensureSession();
+                const response = await fetch("/ask", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ message: text, session_id: currentSessionId }),
+                });
+                const data = await response.json();
+                typingRow.remove();
+
+                if (data.session_id) currentSessionId = data.session_id;
+                if (data.title) chatTitle.textContent = data.title;
+
+                appendMessage(data.reply || "No response.", "bot");
+                await loadHistoryList();
+            } catch (err) {
+                typingRow.remove();
+                appendMessage("Connection error — try again.", "bot");
+            }
+        }
+
+        async function uploadPdf(file) {
+            if (!file) return;
+
+            const formData = new FormData();
+            formData.append("file", file);
+            if (currentSessionId) formData.append("session_id", currentSessionId);
+
+            try {
+                const res = await fetch("/api/upload-pdf", {
+                    method: "POST",
+                    body: formData,
+                });
+                const data = await res.json();
+
+                if (!res.ok) {
+                    showToast(data.error || "Upload failed", "error");
+                    return;
+                }
+
+                currentSessionId = data.session_id;
+                showToast(data.message || "PDF uploaded successfully!");
+                chatSubtitle.textContent = "PDF: " + data.filename;
+                await loadHistoryList();
+                document.querySelectorAll(".history-item").forEach((el) => {
+                    el.classList.toggle("active", Number(el.dataset.id) === currentSessionId);
+                });
+            } catch (e) {
+                showToast("PDF upload failed", "error");
+            }
+
+            pdfInput.value = "";
+        }
+
+        document.getElementById("new-chat-btn").addEventListener("click", startNewChat);
+        document.getElementById("send-btn").addEventListener("click", () => sendMessage());
+
+        input.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        pdfInput.addEventListener("change", (e) => {
+            const file = e.target.files[0];
+            if (file) uploadPdf(file);
+        });
+
+        document.querySelectorAll(".prompt-chip").forEach((chip) => {
+            chip.addEventListener("click", () => sendMessage(chip.getAttribute("data-prompt")));
+        });
+
+        showWelcome();
+        loadHistoryList();
+    </script>
+</body>
+</html>

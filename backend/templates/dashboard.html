@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard — StudyBuddy</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
+</head>
+<body class="theme-body">
+  <div class="theme-wrap">
+    <nav class="theme-nav">
+      <a href="{{ url_for('dashboard') }}" class="brand-link">Study<span>Buddy</span></a>
+      <div class="nav-links">
+        <a href="{{ url_for('chatbot') }}" class="nav-link">AI Chat</a>
+        <a href="{{ url_for('logout') }}" class="nav-link nav-link--outline">Logout</a>
+      </div>
+    </nav>
+
+    <section class="hero-section">
+      <h1 class="hero-title">Welcome, {{ user.username }}</h1>
+      <p class="hero-sub">Ready to study smarter today?</p>
+    </section>
+
+    <section class="cards-grid">
+      <a href="{{ url_for('chatbot') }}" class="feature-card">
+        <h2>AI Notes</h2>
+        <p>Generate smart notes instantly.</p>
+      </a>
+      <a href="{{ url_for('chatbot') }}" class="feature-card">
+        <h2>Doubt Solver</h2>
+        <p>Ask anything to your AI assistant.</p>
+      </a>
+      <a href="{{ url_for('dashboard') }}" class="feature-card">
+        <h2>Roadmaps</h2>
+        <p>Personalized learning paths.</p>
+      </a>
+    </section>
+
+    <section class="cta-center">
+      <p class="cta-label">Your study assistant awaits</p>
+      <a href="{{ url_for('chatbot') }}" class="btn-hero">Open AI Chat</a>
+    </section>
+  </div>
+</body>
+</html>

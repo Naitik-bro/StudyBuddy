@@ -1,0 +1,86 @@
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial, Helvetica, sans-serif;
+}
+
+body{
+    background:#0f172a;
+    color:white;
+    min-height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.container{
+    width:90%;
+    max-width:900px;
+    background:#1e293b;
+    padding:30px;
+    border-radius:20px;
+    box-shadow:0 0 20px rgba(0,0,0,0.4);
+}
+
+h1{
+    text-align:center;
+    margin-bottom:25px;
+    font-size:40px;
+}
+
+.upload-section{
+    display:flex;
+    gap:10px;
+    margin-bottom:20px;
+}
+
+textarea{
+    width:100%;
+    height:120px;
+    padding:15px;
+    border:none;
+    outline:none;
+    border-radius:12px;
+    resize:none;
+    background:#334155;
+    color:white;
+    font-size:16px;
+}
+
+button{
+    background:#3b82f6;
+    color:white;
+    border:none;
+    padding:12px 20px;
+    border-radius:10px;
+    cursor:pointer;
+    font-size:16px;
+    transition:0.3s;
+}
+
+button:hover{
+    background:#2563eb;
+}
+
+.ask-btn{
+    width:100%;
+    margin-top:15px;
+}
+
+#response{
+    margin-top:25px;
+    background:#334155;
+    padding:20px;
+    border-radius:12px;
+    min-height:120px;
+    line-height:1.6;
+    white-space:pre-wrap;
+}
+.upload-btn{
+    background:#151515;
+    border:1px solid #333;
+    padding:18px 24px;
+    border-radius:14px;
+    cursor:pointer;
+}

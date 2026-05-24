@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>StudyBuddy AI</title>
+
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+
+<body>
+
+
+    <<div class="container">
+
+    <h1>StudyBuddy AI</h1>
+
+    <div class="upload-section">
+
+        <input type="file" id="pdfFile">
+
+        <button onclick="uploadPDF()">
+            Upload PDF
+        </button>
+
+    </div>
+
+    <textarea placeholder="Ask anything from your PDF..."></textarea>
+
+    <button class="ask-btn" onclick="askAI()">
+        Ask AI
+    </button>
+
+    <div id="response">
+        AI response will appear here...
+    </div>
+
+</div>
+
+</body>
+
+</html>
